@@ -1,6 +1,6 @@
 # Property Deal Reality Checker — MP-SDD recovery and next-phase proposal
 
-Status: PROPOSED — Product-owner decision required
+Status: ACCEPTED — Product-owner approved PDRC-MP-001 A, 002 A, 003 A and 004 A on 2026-12-31
 Date: 2026-12-31
 Baseline: native-recovery @ 050e1dfa3bc8072dd8063dcd57229e32f8d217dc
 Successful native build: https://github.com/Genius2k21/PropertyDealRealityChecker/actions/runs/53023212684
@@ -10,7 +10,7 @@ Successful native build: https://github.com/Genius2k21/PropertyDealRealityChecke
 - July 31, 2026 architectural blueprint: Property_Deal_Reality_Checker_Architectural_Blueprint.docx (Library ID libfile_1d52a1e5550c8191a5fbe78ae9bf679a). The original scope is local-first manual underwriting for 1–20 unit residential deals, deterministic Decimal math, evidence-linked verdict and confidence, scenarios, immutable snapshots and PDF/CSV exports. Automated listing/valuation data and collaboration were explicitly deferred.
 - December MP-SDD discussions: expanded concept includes chain of title, foreclosure history, liens, mortgage history, comparable sales, estimated equity and investment screening. Scope reconciliation is required before these additions are represented as approved MVP requirements.
 - MP-SDD process: research existing approaches, challenge assumptions, present material choices as ADRs, obtain Joseph's decisions, consolidate approved requirements, then implement dependency-ordered tickets with explicit acceptance tests. No paid service, subscription or data acquisition without explicit approval.
-- This document is a proposed delta, not an approved replacement for the July blueprint or any existing ADR. Existing ADR numbering may already be occupied: identifiers below are scoped PDRC-MP so they do not overwrite existing records.
+- The accepted decisions below supplement the July blueprint; no existing ADR is overwritten. Existing ADR numbering may already be occupied: identifiers below are scoped PDRC-MP so they do not overwrite existing records.
 
 ## 2. Evidence-backed gap matrix
 
@@ -37,33 +37,33 @@ Source paths are relative to the baseline commit. No full-repository test pass o
 - FEMA's Map Service Center is the official flood hazard source: https://msc.fema.gov/ . A hazard data adapter is optional, not a prerequisite for core MVP.
 - Research date 2026-12-31. No paid service authorized or purchased. Manual sources and synthetic fixtures are the safe no-cost development path.
 
-## 4. Proposed architecture decision records
+## 4. Accepted architecture decision records
 
-### PDRC-MP-001 — Product release boundary (approval required)
+### PDRC-MP-001 — Product release boundary (ACCEPTED: option A)
 A. Complete original offline underwriting MVP first, add research/evidence module in the next increment (recommended).
 B. Deliver underwriting plus manual property intelligence in one MVP; larger scope and test burden.
 C. Prioritize nationwide automated property intelligence; requires provider/licensing/backend discovery and cost approval; higher dependency risk.
 Decision rationale: an incomplete underwriting engine can mislead even with excellent property data; baseline correctness and source provenance are prerequisites. A permits a useful local-first release and positions the expansion without redesigning the core.
 
-### PDRC-MP-002 — Evidence acquisition and geography (approval required)
+### PDRC-MP-002 — Evidence acquisition and geography (ACCEPTED: option A)
 A. User-confirmed records and source links with synthetic fixtures; pilot Georgia workflows (recommended); no credential or subscription, actual records retrieved by user under applicable access terms. 
 B. Licensed nationwide property data provider via adapter after budget, rights, coverage and security review; faster lookup, recurring cost and service dependency.
 C. Hybrid A plus selected licensed provider after pilot.
 Decision rationale: do not automate restricted access, scrape authenticated sources or imply completeness. Model Unknown, Reported, Verified record and Conflicting evidence separately. A missing search hit never proves lien absence. Provider credentials stay server-side if introduced later.
 
-### PDRC-MP-003 — User experience and navigation (approval required)
+### PDRC-MP-003 — User experience and navigation (ACCEPTED: option A)
 A. Blueprint four tabs (Deals / New Check / Insights / Settings); progressive guided entry; when expansion approved, embed Research in deal detail (recommended). 
 B. Retain Entry / Dashboard / Scenarios and add local save/export controls; smaller iteration but weaker saved-deal workflow.
 C. Five tabs (Deals / Research / New Check / Insights / Settings); research-centric but more navigation and scope.
 Preserve original independently designed visual system; no copy of competitor interface. Proposed detail flow: identity → acquisition → operations → debt layers → assumptions/validation → decision → sensitivity → save/export. Research is an evidence panel, not a substitute for underwriting.
 
-### PDRC-MP-004 — Decision and confidence model (approval required)
+### PDRC-MP-004 — Decision and confidence model (ACCEPTED: option A)
 A. Preserve rule-based economic verdict (Strong / Workable / Marginal / High Risk / Incomplete), show independent input confidence and evidence status; do not combine them into opaque composite score (recommended).
 B. Add separate transparent score with published weights after rule validation and user testing; retains verdict and confidence.
 C. Single combined score (not recommended; obscures uncertainty and can imply title/valuation assurance).
 No title clearance, loan approval, appraisal or guarantee. Equity is an estimate only, based on a dated value scenario minus separately sourced debt balance estimates; recorded original loan amount is not current balance. Unknown liens and unknown balances stay unknown. Never conflate a foreclosure record with an active foreclosure determination.
 
-## 5. Proposed version-controlled backlog (draft; activate after ADR approval)
+## 5. Approved version-controlled backlog (implementation begun)
 
 | ID | Priority | Dependencies | Acceptance evidence |
 |---|---|---|---|
@@ -79,12 +79,12 @@ No title clearance, loan approval, appraisal or guarantee. Equity is an estimate
 | PDRC-10 Licensed data adapter discovery | P2, expansion conditional | PDRC-08,09; provider decision/budget | Document lawful integration, data rights, rate limits, county coverage, secrets plan, price and sample quality; explicit owner authorization before provider signup; tests use mock adapter |
 | PDRC-11 Native usability and regression | P0 gate for launch | PDRC-01–07; expansion as approved | Golden path on supported iPhone; accessibility, validation, persistence, exports and actual scenarios pass; no severe defects; initial intake usability target <= 5 minutes; no real private data in cloud preview |
 
-First implementation slice after decisions: PDRC-01 and PDRC-02. Incrementally implement and deploy using the same native Swift source; retain the current preview until replacement passes CI and a simulator smoke test. Test data must be synthetic in hosted simulators.
+First approved implementation slice: PDRC-01 and PDRC-02. Incrementally implement and deploy using the same native Swift source; retain the current preview until replacement passes CI and a simulator smoke test. Test data must be synthetic in hosted simulators.
 
 ## 6. Release gates and non-goals
 
-- Gate 0: approval of the four scoped ADRs and written scope. Incorporate amendments and mark decisions accepted only after recorded product-owner response.
+- Gate 0: PASSED. Joseph approved all four option A decisions in the 2026-12-31 conversation.
 - Gate 1: complete golden test fixtures (cash, amortizing, interest-only, balloon, missing/invalid, negative cash flow, vacancy stress, multiple debt layers); independently reviewed calculation results; real launch and input-to-dashboard UI smoke test.
 - Gate 2: local-only MVP usable end-to-end, scenarios, immutable snapshots, export consistency, accessibility and disclosure per original blueprint. No false precision or opaque score.
 - Gate 3: conditional evidence intelligence with source provenance and uncertainty, preliminary research only; no title opinion or definitive lien/foreclosure clearance. External integrations, premium providers, nationwide coverage, cloud account/sync and advanced BRRRR modeling remain separately approved work.
-- Current state: preview deployed; source inspected; no new product features committed in this proposal branch. Pending: user decisions, independent arithmetic verification, actual test execution, evidence model implementation.
+- Current state: preview deployed; source inspected; no new product features committed in this proposal branch. Decisions recorded. Pending: independent arithmetic verification, actual test execution, evidence model implementation.
