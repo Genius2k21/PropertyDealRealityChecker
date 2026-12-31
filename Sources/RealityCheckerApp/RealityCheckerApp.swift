@@ -2,7 +2,7 @@
 //  RealityCheckerApp.swift
 //  PropertyDealRealityChecker
 //
-//  Stage 1 Scaffolding — RealityCheckerApp Module Marker & Container Shell
+//  Stage 1 Scaffolding - RealityCheckerApp Module Marker & Container Shell
 //  Architectural Mandate: Application shell, dependency container, navigation root, and StoreKit entitlements.
 //
 
@@ -45,8 +45,8 @@ public struct RealityCheckerAppModule: Sendable {
 #if canImport(SwiftUI) && canImport(SwiftData)
 import SwiftData
 
-@main
-struct RealityCheckerApp: App {
+/// SwiftUI root hosted by the executable app target.
+public struct RealityCheckerRootView: View {
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
             PersistedDeal.self,
@@ -61,11 +61,11 @@ struct RealityCheckerApp: App {
         }
     }()
     
-    var body: some Scene {
-        WindowGroup {
-            MainTabView()
-        }
-        .modelContainer(sharedModelContainer)
+    public init() {}
+
+    public var body: some View {
+        MainTabView()
+            .modelContainer(sharedModelContainer)
     }
 }
 #endif
