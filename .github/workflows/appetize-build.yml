@@ -8,7 +8,7 @@ on:
         type: boolean
         default: false
   push:
-    branches: [ main, native-recovery ]
+    branches: [ main, native-recovery, mp-sdd-next ]
 
 permissions:
   contents: read
@@ -26,6 +26,12 @@ jobs:
         run: |
           command -v xcodegen >/dev/null || brew install xcodegen
           xcodebuild -version
+      - name: Run Swift package tests (required release gate)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          swift test 2>&1 | tee build/swift-test.log
       - name: Generate executable wrapper
         run: |
           mkdir -p AppWrapper
@@ -85,7 +91,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: xcodebuild-log
-          path: build/xcodebuild.log
+          path: |
+            build/xcodebuild.log
+            build/swift-test.log
           if-no-files-found: ignore
       - name: Retain simulator application
         uses: actions/upload-artifact@v4
