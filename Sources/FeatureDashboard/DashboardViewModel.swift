@@ -2,7 +2,7 @@
 //  DashboardViewModel.swift
 //  PropertyDealRealityChecker
 //
-//  Stage 6 — Feature Modules: Deal Entry, Underwriting Dashboard & Scenario Comparison
+//  Stage 6 - Feature Modules: Deal Entry, Underwriting Dashboard & Scenario Comparison
 //  Architectural Mandate: Executive dashboard state and DTO projection for CalculationSnapshot.
 //  Zero imports of CalculationKit or PersistenceKit.
 //
@@ -74,13 +74,12 @@ public final class DashboardViewModel: @unchecked Sendable {
         
         // 2. Reason Rows
         self.reasonRows = snapshot.verdict.reasonCodes.map { reason in
-            let isPass = reason.code.hasPrefix("DSCR") ? (snapshot.metrics.dscr >= Decimal(string: "1.25")!) : true
             return ReasonCodeRowModel(
                 code: reason.code,
-                metricName: reason.code,
-                actualValue: "Observed",
-                thresholdValue: "Required",
-                isSuccess: isPass,
+                metricName: reason.metricName,
+                actualValue: reason.actualValue,
+                thresholdValue: reason.thresholdValue,
+                isSuccess: reason.isSuccess,
                 explanation: reason.plainLanguageExplanation
             )
         }
