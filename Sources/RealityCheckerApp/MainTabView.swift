@@ -2,10 +2,8 @@
 //  MainTabView.swift
 //  PropertyDealRealityChecker
 //
-//  Stage 8 — Application Shell
-//  Architectural Mandate: Main navigation routing for the feature modules.
+//  Application shell - connect validated entry to the existing underwriting engine.
 //
-
 import Foundation
 #if canImport(SwiftUI)
 import SwiftUI
@@ -15,57 +13,56 @@ import FeatureScenarios
 import DealCore
 import DesignSystem
 
-/// The main application navigation tab view.
 public struct MainTabView: View {
-    @State private var dashboardViewModel: DashboardViewModel
+    private enum Tab: Hashable { case entry, dashboard, scenarios }
+    @State private var selectedTab: Tab = .entry
+    @State private var entryViewModel = DealEntryViewModel()
+    @State private var dashboardViewModel: DashboardViewModel?
     @State private var scenarioViewModel = ScenarioComparisonViewModel()
-    
-    public init() {
-        let sampleDeal = Deal(name: "Sample Property", address: "123 Main St")
-        let canonical = CanonicalDeal(
-            id: sampleDeal.id,
-            name: sampleDeal.name,
-            address: sampleDeal.address,
-            strategy: sampleDeal.strategy,
-            property: sampleDeal.property,
-            scenario: sampleDeal.activeScenario
-        )
-        let snapshot = CalculationSnapshot(
-            dealID: sampleDeal.id,
-            scenarioID: sampleDeal.activeScenario.id,
-            inputHash: canonical.inputHash,
-            normalizedInputs: canonical,
-            metrics: CalculationMetrics(),
-            verdict: Verdict(category: .workable, confidence: .high)
-        )
-        _dashboardViewModel = State(initialValue: DashboardViewModel(snapshot: snapshot))
-    }
-    
+
+    public init() {}
+
     public var body: some View {
-        TabView {
+        TabView(selection: $selectedTab) {
             NavigationView {
-                DealEntryView(viewModel: DealEntryViewModel()) { deal in
-                    // Handle deal commit here
-                    print("Deal committed: \(deal.address)")
+                DealEntryView(viewModel: entryViewModel) { deal in
+                    let snapshot = UnderwritingEngine.evaluate(deal: deal)
+                    dashboardViewModel = DashboardViewModel(snapshot: snapshot)
+                    let comparison = ScenarioComparisonViewModel()
+                    comparison.addScenario(
+                        name: "Base Case",
+                        noi: snapshot.metrics.netOperatingIncome,
+                        capRate: snapshot.metrics.capRate,
+                        coc: snapshot.metrics.cashOnCashReturn,
+                        dscr: snapshot.metrics.dscr,
+                        isPassing: snapshot.verdict.category == .strong || snapshot.verdict.category == .workable
+                    )
+                    scenarioViewModel = comparison
+                    selectedTab = .dashboard
                 }
             }
-            .tabItem {
-                Label("Entry", systemImage: "doc.badge.plus")
-            }
-            
+            .tabItem { Label("Entry", systemImage: "doc.badge.plus") }
+            .tag(Tab.entry)
+
             NavigationView {
-                DashboardView(viewModel: dashboardViewModel)
+                if let dashboardViewModel {
+                    DashboardView(viewModel: dashboardViewModel)
+                } else {
+                    ContentUnavailableView("No evaluated deal", systemImage: "chart.bar.xaxis", description: Text("Enter and evaluate a property first."))
+                }
             }
-            .tabItem {
-                Label("Dashboard", systemImage: "chart.bar.xaxis")
-            }
-            
+            .tabItem { Label("Dashboard", systemImage: "chart.bar.xaxis") }
+            .tag(Tab.dashboard)
+
             NavigationView {
-                ScenarioComparisonView(viewModel: scenarioViewModel)
+                if scenarioViewModel.columns.isEmpty {
+                    ContentUnavailableView("No evaluated scenarios", systemImage: "arrow.left.arrow.right", description: Text("Evaluate a deal to see the base case."))
+                } else {
+                    ScenarioComparisonView(viewModel: scenarioViewModel)
+                }
             }
-            .tabItem {
-                Label("Scenarios", systemImage: "arrow.left.arrow.right")
-            }
+            .tabItem { Label("Scenarios", systemImage: "arrow.left.arrow.right") }
+            .tag(Tab.scenarios)
         }
         .accentColor(.designStrong)
     }
